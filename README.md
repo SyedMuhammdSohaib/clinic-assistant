@@ -9,7 +9,7 @@ prescription photo. The doctor keeps control of every medical decision.
 > **Portfolio project.** Built as a working demo with made-up data. It is not deployed
 > and has never held real patient records.
 
-![Parent app home](docs/screenshots/02-parent-home.png)
+<img src="docs/screenshots/02-parent-home.png" alt="Parent app home" width="300">
 
 ## What it does
 
@@ -30,13 +30,15 @@ prescription photo. The doctor keeps control of every medical decision.
 - Change a dose (the only place doses change), answer parents' questions, review slip photos.
 - Printable pre-visit summary.
 
-| AI form fill | Question → approved answer | Prescription photo |
+| Message → form* | Question → approved answer | Prescription photo |
 |---|---|---|
-| ![](docs/screenshots/03-ai-fill-form.png) | ![](docs/screenshots/05-ai-question-match.png) | ![](docs/screenshots/07-ai-slip-reading.png) |
+| ![Seizure form filled from a Roman Urdu message](docs/screenshots/03-ai-fill-form.png) | ![A question matched to an approved answer](docs/screenshots/05-ai-question-match.png) | ![Medicines read from a prescription photo](docs/screenshots/07-ai-slip-reading.png) |
+
+\* This screenshot shows the keyword-rules fallback, used when no Gemini key is set.
 
 | Dashboard | Slip review |
 |---|---|
-| ![](docs/screenshots/10-dashboard-timeline.png) | ![](docs/screenshots/08-dashboard-slip-review.png) |
+| ![Dashboard timeline with red flag and seizure chart](docs/screenshots/10-dashboard-timeline.png) | ![Doctor reviewing a prescription photo](docs/screenshots/08-dashboard-slip-review.png) |
 
 ## How it is built
 
