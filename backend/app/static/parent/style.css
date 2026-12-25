@@ -140,3 +140,9 @@ details.faq[open] summary { border-bottom: 1px solid var(--line); }
 .slip-items { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 label.btn { cursor: pointer; }
+
+/* General information from Neuro Care: Roman Urdu / English text, left-to-right even on the Urdu page */
+.general { border-color: var(--accent); }
+.general-text { padding: 0; }
+.general-list { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; }
+.alarm h2 { font-size: 1.1em; }

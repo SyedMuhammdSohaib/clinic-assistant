@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 
 from app import queries as q
-from app.ai import faq_match, seizure_text
+from app.ai import faq_match, neuro_care, seizure_text
 from app.ai.provider import AIError, get_provider, report_fallback
 from app.ai.slip import read_slip
 from app.auth import require_doctor
@@ -80,6 +80,20 @@ def match_question(patient_id: UUID, body: QuestionMatchIn, parent: dict = Depen
     found = faq_match.match(conn, faqs, body.question, _provider(), _names(conn, patient_id, parent))
     conn.commit()  # keeps any embeddings computed on the way
     return {"match": found}
+
+
+@parent_router.post("/children/{patient_id}/ai/general-answer")
+def general_answer(patient_id: UUID, body: QuestionMatchIn, parent: dict = Depends(require_parent), conn=Depends(get_conn)):
+    """General information from public health pages (Neuro Care) to read while the doctor answers.
+
+    The app asks this only when no approved answer matched, and sends the question to the
+    doctor as well. `general` is null when Neuro Care is not set up or not reachable."""
+    ensure_patient_and_guardian(conn, patient_id, parent["id"])
+    if not neuro_care.enabled():
+        return {"general": None}
+    names = _names(conn, patient_id, parent)
+    conn.commit()  # nothing to write; ends the transaction before the slow outside call
+    return {"general": neuro_care.ask(body.question, names)}
 
 
 # ---------------------------------------------------------------- prescription photos

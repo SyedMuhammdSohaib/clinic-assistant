@@ -116,6 +116,12 @@
       matchYes: "ہاں، جواب مل گیا",
       matchNo: "نہیں، ڈاکٹر سے پوچھیں",
       checking: "ڈھونڈ رہے ہیں...",
+      generalLooking: "صحت کی معلومات میں ڈھونڈ رہے ہیں...",
+      generalTitle: "انتظار کے دوران عام معلومات",
+      generalNote: "یہ معلومات CDC، NHS اور NINDS کے صحت کے صفحات سے AI نے لکھی ہیں، ذرائع نیچے دیے گئے ہیں۔ یہ آپ کے ڈاکٹر کا جواب نہیں ہے۔",
+      generalSources: "ذرائع",
+      generalFirstAid: "جب تک مدد نہ پہنچے",
+      generalSent: "آپ کا سوال ڈاکٹر صاحب کو بھی بھیج دیا گیا ہے۔ ان کا جواب نیچے آئے گا۔",
       tileSlip: "پرچی کی تصویر",
       tileSlipSub: "دوائیاں ڈاکٹر تک",
       slipTitle: "پرچی کی تصویر",
@@ -248,6 +254,12 @@
       matchYes: "Yes, that answers it",
       matchNo: "No, ask the doctor",
       checking: "Looking...",
+      generalLooking: "Looking in health guides...",
+      generalTitle: "General information while you wait",
+      generalNote: "Written by AI from CDC, NHS and NINDS health pages, with the sources below. This is not your doctor's answer.",
+      generalSources: "Sources",
+      generalFirstAid: "Until help arrives",
+      generalSent: "Your question has also been sent to the doctor. Their answer will appear below.",
       tileSlip: "Prescription photo",
       tileSlipSub: "Medicines to the doctor",
       slipTitle: "Prescription photo",
@@ -681,7 +693,44 @@
   }
 
   // ------------------------------------------------------------ questions
-  function viewHelp(notice) {
+  // General information from Neuro Care (CDC, NHS, NINDS), shown while the doctor's answer is
+  // awaited. It is written in Roman Urdu or English, so it stays left-to-right inside the Urdu page.
+  function plainText(s) {
+    return String(s || "").replace(/\*\*/g, "").replace(/^\s*[-*]\s+/gm, "• ");
+  }
+  function generalCard(g) {
+    if (!g) return "";
+    var sent = '<p class="success" role="status">' + esc(t("generalSent")) + "</p>";
+    var list = function (items) {
+      return '<ul class="general-list" dir="ltr">' + items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    };
+    if (g.decision === "emergency") {
+      return '<div class="alarm" role="alert"><h1>' + esc(t("alarmTitle")) + "</h1>" +
+        (g.red_flags.length ? list(g.red_flags) : "") +
+        '<a class="btn" href="tel:1122">' + esc(t("call1122")) + "</a>" +
+        (g.first_aid.length ? "<h2>" + esc(t("generalFirstAid")) + "</h2>" + list(g.first_aid) : "") +
+        '<p class="small">' + esc(t("generalSent")) + "</p></div>";
+    }
+    if (g.decision === "refuse") {
+      return '<section class="card general"><p class="answer general-text" dir="ltr">' + esc(g.message) + "</p>" + sent + "</section>";
+    }
+    var sources = g.sources.length === 0 ? "" :
+      "<h2>" + esc(t("generalSources")) + '</h2><ol class="general-list small" dir="ltr">' + g.sources.map(function (s) {
+        // The backend already drops other links; checked again here so a bad reply can never become a script link.
+        var title = /^https?:\/\//i.test(s.url || "")
+          ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + "</a>"
+          : esc(s.title);
+        return '<li value="' + Number(s.n) + '">' + title +
+          (s.publisher ? ", " + esc(s.publisher) : "") + (s.page ? ", page " + Number(s.page) : "") + "</li>";
+      }).join("") + "</ol>";
+    var credits = g.attributions.concat(g.disclaimer ? [g.disclaimer] : []).join(" ");
+    return '<section class="card general"><h2>' + esc(t("generalTitle")) + '</h2><p class="muted small">' + esc(t("generalNote")) + "</p>" +
+      '<p class="answer general-text" dir="ltr">' + esc(plainText(g.message)) + "</p>" +
+      (g.when_to_call ? '<p class="hint" dir="ltr">' + esc(g.when_to_call) + "</p>" : "") +
+      sources + (credits ? '<p class="muted small" dir="ltr">' + esc(credits) + "</p>" : "") + sent + "</section>";
+  }
+
+  function viewHelp(notice, general) {
     loading();
     var id = child().id;
     Promise.all([api("/parent/children/" + id + "/faq"), api("/parent/children/" + id + "/questions")]).then(function (r) {
@@ -697,6 +746,7 @@
       }).join("") + "</section>";
       show(
         backButton() +
+        generalCard(general) +
         '<section class="card"><h1>' + esc(t("helpTitle")) + '</h1><p class="muted small">' + esc(t("helpIntro")) + '</p><div class="stack">' + faqHtml + "</div></section>" +
         '<section class="card"><h2>' + esc(t("askTitle")) + '</h2><p class="muted small">' + esc(t("askIntro")) + "</p>" +
           (notice ? '<p class="success" role="status">' + esc(notice) + "</p>" : "") +
@@ -710,10 +760,18 @@
         var form = e.target;
         var text = document.getElementById("question").value.trim();
         if (text.length < 3) { showFormError(form, t("askLabel")); return; }
+        // No approved answer: the question goes to the doctor first, so it always arrives.
+        // Then general information (only if the clinic switched on Neuro Care) is shown while waiting.
         var send = function () {
           setBusy(form, true);
           api("/parent/children/" + id + "/questions", { method: "POST", body: { question: text } })
-            .then(function () { viewHelp(t("asked")); })
+            .then(function () {
+              setBusy(form, false);
+              setBusy(form, true, t("generalLooking"));
+              return api("/parent/children/" + id + "/ai/general-answer", { method: "POST", body: { question: text } })
+                .then(function (r) { return r.general; }, function (err) { if (err.message === "401") throw err; return null; });
+            })
+            .then(function (general) { viewHelp(general ? null : t("asked"), general); })
             .catch(function (err) { if (err.message !== "401") { setBusy(form, false); showFormError(form, err.message); } });
         };
         setBusy(form, true, t("checking"));

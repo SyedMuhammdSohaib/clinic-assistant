@@ -299,3 +299,24 @@ def test_slip_photo_flow(client, family, sent_codes):
         "drug_name": "Levetiracetam", "dose_amount": "5", "dose_unit": "ml", "times_per_day": 2,
         "started_on": "2026-06-03"}]}))
     assert ok(client.get(f"/patients/{child}/prescription-uploads", headers=DOC)) == []
+
+def test_general_answer_from_neuro_care(client, family, sent_codes, monkeypatch):
+    from app.ai import neuro_care
+
+    h = login(client, sent_codes)
+    child = family["child"]["id"]
+    question = {"question": "Bukhar mein jhatke aaye, kya yeh mirgi hai?"}
+    # Off by default: the app behaves exactly as before.
+    monkeypatch.delenv("NEURO_CARE_URL", raising=False)
+    assert ok(client.post(f"/parent/children/{child}/ai/general-answer", headers=h, json=question)) == {"general": None}
+
+    seen = {}
+    general = {"decision": "answer", "message": "Febrile seizure aam taur pe mirgi nahi hota [1].", "sources": [],
+               "attributions": [], "when_to_call": None, "red_flags": [], "first_aid": [], "disclaimer": ""}
+    monkeypatch.setenv("NEURO_CARE_URL", "http://neuro-care.test")
+    monkeypatch.setattr(neuro_care, "ask", lambda q, names=None: seen.update(q=q, names=names) or general)
+    on = ok(client.post(f"/parent/children/{child}/ai/general-answer", headers=h, json=question))
+    assert on["general"]["decision"] == "answer"
+    assert "Sample Child" in seen["names"]  # so the name can be removed before the question leaves
+    assert client.post(f"/parent/children/{family['other']['id']}/ai/general-answer", headers=h,
+                       json=question).status_code == 403
