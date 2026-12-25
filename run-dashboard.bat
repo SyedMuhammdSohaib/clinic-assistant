@@ -3,6 +3,8 @@ rem Runs the dashboard in production mode: built once, then fast and stable.
 rem It is rebuilt only when the code changed (after a git pull). For editing the
 rem dashboard's code with live reload, run "npm run dev" in the dashboard folder instead.
 title Clinic dashboard
+rem Port 3000 is taken on some PCs (Docker, Windows): run "setx DASHBOARD_PORT 3005" once.
+if not defined DASHBOARD_PORT set "DASHBOARD_PORT=3000"
 cd /d "%~dp0dashboard" || (echo dashboard folder nahi mila & pause & exit /b 1)
 if not exist .env.local (echo dashboard\.env.local missing: copy .env.local.example and set DOCTOR_API_KEY & pause & exit /b 1)
 if not exist node_modules\.bin\next.cmd (
@@ -25,8 +27,8 @@ if not "%BUILT%"=="%CODE%" (
 )
 
 echo.
-echo Dashboard chal raha hai: http://localhost:3000
-call npm run start
+echo Dashboard chal raha hai: http://localhost:%DASHBOARD_PORT%
+call npm run start -- -p %DASHBOARD_PORT%
 echo.
 echo Dashboard band ho gaya. Upar error dekhein.
 pause

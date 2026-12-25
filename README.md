@@ -72,6 +72,24 @@ Safety measures:
 - **Graceful fallback:** with no key, a reached rate limit or any error, the app falls back to keyword rules or sends the item to the doctor, and logs the reason.
 - **Unsure means "ask the doctor":** a question is only matched when the model is confident; otherwise it is routed to the doctor.
 
+### Optional: general information while waiting for the doctor
+
+When no approved answer matches, the question goes to the doctor as before. If the clinic
+switches on Neuro Care (a separate RAG
+service that answers only from CDC, NHS and NINDS pages, with sources), the parent also sees
+general information to read while waiting:
+
+- it is clearly labelled as AI-written general information, not the doctor's answer, with its sources;
+- the question reaches the doctor first, so a slow or broken Neuro Care never loses it;
+- names, phone numbers and ID numbers are removed before the question leaves the backend;
+- text that sounds like an emergency gets Neuro Care's fixed 1122 message instead of an AI answer;
+- dose questions are refused; only the doctor gives doses.
+
+It is off unless `NEURO_CARE_URL` is set (see `backend/.env.example` and `run-backend.example.bat`).
+On Windows, `start.bat` also starts Neuro Care when it is cloned next to this folder (`..\neuro-care`,
+or set `NEURO_CARE_DIR`).
+Code: `backend/app/ai/neuro_care.py`, endpoint `POST /parent/children/{id}/ai/general-answer`.
+
 ## Evaluation
 
 Two test sets in `backend/evals/`: 30 seizure messages (Roman Urdu, Urdu, English,
@@ -116,7 +134,8 @@ On Windows, copy `run-backend.example.bat` to `run-backend.bat` and fill in your
 Then double-click `setup.bat` once (it installs the Python and Node packages, creates the
 database and tables, writes `dashboard/.env.local`, and can register your phone number as a
 demo parent), and `start.bat` every time after that to start everything. The dashboard runs in
-production mode; after a `git pull` its first start takes 1-3 minutes to rebuild. Details: [`backend/README.md`](backend/README.md),
+production mode; after a `git pull` its first start takes 1-3 minutes to rebuild. If port 3000 is
+taken on your PC, run `setx DASHBOARD_PORT 3005` once and open http://localhost:3005 instead. Details: [`backend/README.md`](backend/README.md),
 [`dashboard/README.md`](dashboard/README.md).
 
 Tests (need a throwaway database whose name ends in `_test`):

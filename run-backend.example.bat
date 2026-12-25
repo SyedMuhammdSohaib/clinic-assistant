@@ -21,6 +21,10 @@ rem Optional. The doctor gets an SMS on this number when a red flag fires.
 set "DOCTOR_ALERT_PHONE="
 rem Optional. Added to the "doctor answered" SMS, once the parent app is online.
 set "PARENT_APP_URL="
+rem Optional. General information from Neuro Care while parents wait for the doctor.
+rem Start Neuro Care first (E:\neuro-care\run-api.bat, port 8001). Same key as its SERVICE_API_KEY.
+set "NEURO_CARE_URL="
+set "NEURO_CARE_KEY="
 
 echo Agar SMS on nahi hai ya fail ho, parent login code isi window mein aayega.
 uvicorn app.main:app --reload

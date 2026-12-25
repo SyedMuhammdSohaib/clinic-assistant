@@ -6,6 +6,10 @@ rem If PostgreSQL runs as a Windows service, it is already up and this step is s
 
 if not defined PGBIN set "PGBIN=C:\Program Files\PostgreSQL\17\bin"
 if not defined PGDATA set "PGDATA=C:\Program Files\PostgreSQL\17\data"
+rem Port 3000 is taken on some PCs (Docker, Windows): run "setx DASHBOARD_PORT 3005" once.
+if not defined DASHBOARD_PORT set "DASHBOARD_PORT=3000"
+rem Optional Neuro Care (general information), cloned next to this folder by default.
+if not defined NEURO_CARE_DIR set "NEURO_CARE_DIR=%~dp0..\neuro-care"
 
 if not exist "%~dp0run-backend.bat" (
   echo run-backend.bat nahi mila. run-backend.example.bat ko copy karke apni keys bharein.
@@ -47,6 +51,9 @@ goto waitdb
 
 :dbready
 echo Database chal raha hai.
+if exist "%NEURO_CARE_DIR%\run-api.bat" (
+  curl -s -o nul http://127.0.0.1:8001/health || start "Neuro Care API" cmd /k "%NEURO_CARE_DIR%\run-api.bat"
+)
 start "Clinic backend" cmd /k "%~dp0run-backend.bat"
 start "Clinic dashboard" cmd /k "%~dp0run-dashboard.bat"
 echo Servers start ho rahe hain. Naye code ke baad dashboard banne mein 1-3 minute lagte hain...
@@ -55,9 +62,9 @@ set /a waited=0
 :waitweb
 timeout /t 5 /nobreak >nul
 set /a waited+=5
-curl -s -o nul http://localhost:3000 && goto webready
+curl -s -o nul http://localhost:%DASHBOARD_PORT% && goto webready
 if %waited% lss 300 goto waitweb
 echo Dashboard 5 minute mein tayyar nahi hua. "Clinic dashboard" window mein error dekhein.
 :webready
 start "" "http://127.0.0.1:8000/app/"
-start "" "http://localhost:3000"
+start "" "http://localhost:%DASHBOARD_PORT%"
