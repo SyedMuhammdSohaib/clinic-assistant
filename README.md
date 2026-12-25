@@ -149,11 +149,35 @@ set TEST_DATABASE_URL=postgresql://postgres:PASSWORD@localhost/clinic_test
 pytest
 ```
 
+## Backups
+
+Double-click `backup.bat` (PostgreSQL must be running). Each run makes a folder such as
+`..\clinic-backups\clinic-2026-12-25_1430` next to this project, holding `clinic.dump` (the
+whole database) and `uploads\` (the prescription photos). The file is read back before the run
+counts as done, the newest 30 backups are kept, and nothing else in that folder is touched.
+The database password comes from `run-backend.bat` and is not written anywhere.
+
+- Another place: `setx BACKUP_DIR "D:\clinic-backups"`. A backup on the same drive is lost with
+  that drive, so copy the folder to a USB stick or another computer now and then.
+- Keep more or fewer: `setx BACKUP_KEEP 60`.
+- Every day by itself: run `backup.bat /quiet` from Windows Task Scheduler (`/quiet` closes the
+  window without waiting for a key).
+
+Restore into a **new** database first and check it before you use it:
+
+```bat
+createdb -U postgres clinic_restored
+pg_restore -U postgres --no-owner -d clinic_restored "..\clinic-backups\clinic-2026-12-25_1430\clinic.dump"
+```
+
+Then point `DATABASE_URL` in `run-backend.bat` at `clinic_restored`, and copy the backup's
+`uploads\` folder back to `backend\uploads\`.
+
 ## Limits (what a real deployment would still need)
 
 - Login codes go by SMS from the clinic's own Android phone (free, see [`backend/README.md`](backend/README.md#login-codes-by-sms-free)); that phone must stay on. A paid SMS or WhatsApp service would be more reliable at scale.
 - The doctor side uses a shared API key, not individual logins.
-- No hosting, HTTPS, backups or encryption at rest.
+- No hosting, HTTPS or encryption at rest. Backups are local only (see [Backups](#backups)) and are not encrypted.
 - On Gemini's free tier, Google may use the data to improve its products, so only demo data should be sent. Real patients would need a paid plan with a data agreement and the clinic's consent.
 
 ## License
