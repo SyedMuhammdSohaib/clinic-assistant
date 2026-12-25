@@ -40,6 +40,12 @@ prescription photo. The doctor keeps control of every medical decision.
 |---|---|
 | ![Dashboard timeline with red flag and seizure chart](docs/screenshots/10-dashboard-timeline.png) | ![Doctor reviewing a prescription photo](docs/screenshots/08-dashboard-slip-review.png) |
 
+Both apps have light and dark colours (System, Light or Dark; System follows the phone or laptop). The pre-visit summary always prints in light colours.
+
+![Dashboard timeline in dark mode](docs/screenshots/11-dashboard-dark.png)
+
+All screenshots use made-up demo data. The medicines in the two prescription screenshots are a fixed demo reading, because the screenshots were taken without an AI key.
+
 ## How it is built
 
 ```mermaid

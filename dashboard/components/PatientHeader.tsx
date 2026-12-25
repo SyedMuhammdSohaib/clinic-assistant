@@ -22,31 +22,31 @@ export function PatientHeader({
     { key: "previsit", label: "Pre-visit summary", href: `${base}/previsit` },
     { key: "slips", label: "Prescription slips", href: `${base}/slips` },
   ];
-  const weight = patient.weight_kg !== null ? ` · ${fmtNum(patient.weight_kg)} kg` : "";
   return (
     <header className="patient-header">
-      <div className="stack-xs">
-        <span className="eyebrow">Patient</span>
+      <div className="patient-head-main">
         <h1>{patient.full_name}</h1>
-        <span className="muted">
-          {ageText(patient.date_of_birth, now)}
-          {weight}
-          {patient.diagnosis ? ` · ${patient.diagnosis}` : ""}
-        </span>
-        <span className="muted small">ID <span className="patient-id">{shortId(patient.id)}</span></span>
+        <ul className="facts" aria-label="Patient details">
+          <li>{ageText(patient.date_of_birth, now)}</li>
+          {patient.weight_kg !== null && <li className="num">{fmtNum(patient.weight_kg)} kg</li>}
+          <li>
+            ID <span className="patient-id">{shortId(patient.id)}</span>
+          </li>
+          {patient.diagnosis && <li>{patient.diagnosis}</li>}
+        </ul>
         {guardians && (
-          <span className="muted small">
+          <p className="muted small">
             {guardians.length === 0
               ? "No parent's number saved yet"
               : guardians
                   .map((g) => `${g.full_name}${g.relation ? ` (${g.relation})` : ""}: ${phoneText(g.phone)}`)
                   .join(" · ")}
-          </span>
+          </p>
         )}
       </div>
       <nav className="tabs" aria-label="Patient sections">
         {tabs.map((t) => (
-          <Link key={t.key} href={t.href} className={t.key === active ? "tab tab-active" : "tab"} aria-current={t.key === active ? "page" : undefined}>
+          <Link key={t.key} href={t.href} className="tab" aria-current={t.key === active ? "page" : undefined}>
             {t.label}
           </Link>
         ))}

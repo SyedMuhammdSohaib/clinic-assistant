@@ -28,9 +28,9 @@ export function SeizureChart({ weeks }: { weeks: WeekBucket[] }) {
                     <span>{w.changes.length === 1 ? "Change" : `${w.changes.length} changes`}</span>
                   </div>
                 )}
-                <span className="chart-value">{w.seizures}</span>
+                <span className={w.seizures ? "chart-value num" : "chart-value chart-zero num"}>{w.seizures}</span>
                 <div className="chart-bar" style={{ height: `${(w.seizures / max) * 160}px` }} />
-                <span className="chart-label">{fmtShortDay(w.start)}</span>
+                <span className="chart-label num">{fmtShortDay(w.start)}</span>
               </div>
             );
           })}

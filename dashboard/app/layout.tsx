@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
+import { SideNav } from "@/components/SideNav";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 // Every page shows live clinic data, so nothing is pre-rendered at build time.
@@ -10,27 +11,19 @@ export const metadata: Metadata = {
   description: "Child neurology clinic: seizures, medicines and pre-visit summaries",
 };
 
+export const viewport: Viewport = { colorScheme: "light dark" };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // THEME_SCRIPT sets data-theme on <html> before the first paint; suppressHydrationWarning is
+  // only for that attribute, which the server cannot know.
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <div className="shell">
-          <nav className="sidebar" aria-label="Main">
-            <Link href="/" className="brand">
-              <span className="brand-name">Clinic dashboard</span>
-              <span className="brand-sub">Child neurology</span>
-            </Link>
-            <form action="/search" method="get" className="side-search" role="search">
-              <label htmlFor="side-q">Patient ID, name or phone</label>
-              <input id="side-q" name="q" type="search" placeholder="e.g. 07D8D77E" autoComplete="off" required />
-              <button type="submit" className="btn btn-small">Open</button>
-            </form>
-            <Link href="/" className="side-link">Patients</Link>
-            <Link href="/patients/new" className="side-link side-link-button">+ Add patient</Link>
-            <a href="http://127.0.0.1:8000/docs" className="side-link" target="_blank" rel="noreferrer">
-              API docs (add data)
-            </a>
-          </nav>
+          <SideNav />
           <main className="content">{children}</main>
         </div>
       </body>
