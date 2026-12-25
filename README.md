@@ -158,10 +158,26 @@ counts as done, the newest 30 backups are kept, and nothing else in that folder 
 The database password comes from `run-backend.bat` and is not written anywhere.
 
 - Another place: `setx BACKUP_DIR "D:\clinic-backups"`. A backup on the same drive is lost with
-  that drive, so copy the folder to a USB stick or another computer now and then.
+  that drive, so also keep a copy on a USB stick (below).
 - Keep more or fewer: `setx BACKUP_KEEP 60`.
 - Every day by itself: run `backup.bat /quiet` from Windows Task Scheduler (`/quiet` closes the
   window without waiting for a key).
+
+### Copy to a USB stick
+
+Plug in the USB and double-click `usb-backup.bat`. The first time it asks for the USB's letter
+(for example `F:`) and writes `clinic-usb-backup.txt` on it; that file is how the USB is found
+later, whatever letter Windows gives it. Backups go to `<USB>:\clinic-backups\`.
+
+- Only backups the USB does not have yet are copied. Each copy is checked byte for byte against
+  the original before it gets its real name, so a USB pulled out half way leaves no broken backup.
+- Nothing on the USB is ever deleted or overwritten. When it fills up, move old backups off it
+  yourself.
+- While that USB is plugged in, `backup.bat` (and so the nightly task) also copies to it.
+- The backups are not encrypted and hold patient data: keep the USB locked away, and eject it
+  ("Safely Remove") before pulling it out.
+- An external hard disk instead of a USB stick: run
+  `.venv\Scripts\python backend\scripts\copy_backups_to_usb.py --setup F: --allow-fixed` once.
 
 Restore into a **new** database first and check it before you use it:
 

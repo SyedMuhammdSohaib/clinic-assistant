@@ -14,5 +14,9 @@ if not defined PGBIN if exist "C:\Program Files\PostgreSQL\17\bin\pg_dump.exe" s
 .venv\Scripts\python backend\scripts\backup_db.py run-backend.bat
 set "RESULT=%errorlevel%"
 if not "%RESULT%"=="0" echo Backup NAHI bana. Upar ka paigham dekhein.
+rem Also onto the backup USB when it is plugged in (set it up once with usb-backup.bat).
+if "%RESULT%"=="0" (
+  .venv\Scripts\python backend\scripts\copy_backups_to_usb.py --quiet || echo Backup ban gaya, lekin USB par copy NAHI hua. Upar ka paigham dekhein.
+)
 if /i not "%~1"=="/quiet" pause
 exit /b %RESULT%
