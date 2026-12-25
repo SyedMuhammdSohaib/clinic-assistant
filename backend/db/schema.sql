@@ -277,6 +277,16 @@ CREATE TABLE parent_questions (
     answered_at     timestamptz
 );
 
+-- Up to when each parent has seen the doctor's answers for each child. Kept per parent, so a
+-- mother reading the answers does not clear the father's highlight. An answer is new for a parent
+-- when it was answered after seen_at, or when the parent has no row yet.
+CREATE TABLE parent_answers_seen (
+    guardian_id     uuid NOT NULL REFERENCES guardians(id) ON DELETE CASCADE,
+    patient_id      uuid NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
+    seen_at         timestamptz NOT NULL,
+    PRIMARY KEY (guardian_id, patient_id)
+);
+
 -- ---------- Chat + pre-visit summaries -------------------------------
 
 CREATE TABLE chat_messages (
@@ -323,6 +333,7 @@ CREATE INDEX idx_chat_patient_time      ON chat_messages (patient_id, created_at
 CREATE INDEX idx_login_codes_phone      ON login_codes (phone, created_at DESC);
 CREATE INDEX idx_sessions_guardian      ON parent_sessions (guardian_id);
 CREATE INDEX idx_questions_open         ON parent_questions (patient_id) WHERE answered_at IS NULL;
+CREATE INDEX idx_questions_answered     ON parent_questions (patient_id, answered_at) WHERE answered_at IS NOT NULL;
 
 -- ---------- The doctor's timeline view -------------------------------
 -- One list of everything that happened to a child, newest first.

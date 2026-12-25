@@ -397,12 +397,36 @@ INSERT INTO parent_questions (patient_id, guardian_id, question)
 VALUES (%(patient_id)s, %(guardian_id)s, %(question)s)
 RETURNING id, question, asked_at, answer, answered_at"""
 
+# is_new: answered after this parent last saw the answers for this child, or never seen at all.
+# Reading this list marks nothing as seen; the app does that with MARK_ANSWERS_SEEN.
 LIST_QUESTIONS_FOR_PARENT = """
-SELECT id, question, asked_at, answer, answered_at
-FROM parent_questions
-WHERE patient_id = %(patient_id)s
-ORDER BY asked_at DESC
+SELECT q.id, q.question, q.asked_at, q.answer, q.answered_at,
+       (q.answered_at IS NOT NULL AND (s.seen_at IS NULL OR q.answered_at > s.seen_at)) AS is_new
+FROM parent_questions q
+LEFT JOIN parent_answers_seen s ON s.patient_id = q.patient_id AND s.guardian_id = %(guardian_id)s
+WHERE q.patient_id = %(patient_id)s
+ORDER BY q.asked_at DESC
 LIMIT 50"""
+
+# New answers for each of this parent's active children (0 when there are none).
+NEW_ANSWER_COUNTS = """
+SELECT pg.patient_id, count(q.id)::int AS new_answers
+FROM patient_guardians pg
+JOIN patients p ON p.id = pg.patient_id AND p.is_active
+LEFT JOIN parent_answers_seen s ON s.guardian_id = pg.guardian_id AND s.patient_id = pg.patient_id
+LEFT JOIN parent_questions q ON q.patient_id = pg.patient_id AND q.answered_at IS NOT NULL
+                            AND (s.seen_at IS NULL OR q.answered_at > s.seen_at)
+WHERE pg.guardian_id = %(guardian_id)s
+GROUP BY pg.patient_id"""
+
+# Never later than now (a clock in the future cannot hide answers still to come) and never
+# earlier than what was already saved (an old page cannot bring back answers already seen).
+MARK_ANSWERS_SEEN = """
+INSERT INTO parent_answers_seen (guardian_id, patient_id, seen_at)
+VALUES (%(guardian_id)s, %(patient_id)s, LEAST(%(seen_at)s::timestamptz, now()))
+ON CONFLICT (guardian_id, patient_id) DO UPDATE
+SET seen_at = GREATEST(parent_answers_seen.seen_at, EXCLUDED.seen_at)
+RETURNING seen_at"""
 
 _LIST_QUESTIONS = """
 SELECT q.id, q.question, q.asked_at, q.answer, q.answered_at, g.full_name AS guardian_name

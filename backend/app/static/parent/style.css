@@ -146,3 +146,24 @@ label.btn { cursor: pointer; }
 .general-text { padding: 0; }
 .general-list { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; }
 .alarm h2 { font-size: 1.1em; }
+
+/* New answers from the doctor: always a word as well as a colour */
+.answer-slot:empty { margin-top: -16px; }  /* takes no room until there is something to say */
+.answer-alert {
+  display: flex; flex-direction: column; gap: 12px; padding: 16px;
+  background: var(--accent-soft); border: 2px solid var(--accent); border-radius: var(--radius);
+}
+.answer-alert-text { display: flex; flex-direction: column; gap: 4px; }
+.answer-alert-text strong { font-size: 1.15em; color: var(--accent); }
+.count-badge {
+  display: inline-block; align-self: flex-start; background: var(--warn-bg); color: var(--warn-ink);
+  border: 1px solid var(--warn-ink); border-radius: 999px; padding: 1px 10px; font-size: .8em; font-weight: 700; white-space: nowrap;
+}
+.tile .count-badge { color: var(--warn-ink); font-size: .8em; }
+.tile-new { border: 2px solid var(--accent); background: var(--accent-soft); }
+.child-switch .btn { flex-wrap: wrap; }
+.question-item.question-new {
+  background: var(--accent-soft); border: 2px solid var(--accent); border-radius: 12px; padding: 12px;
+  scroll-margin-top: 80px;  /* clear of the sticky top bar */
+}
+.question-item.question-new + .question-item { border-top: none; }
