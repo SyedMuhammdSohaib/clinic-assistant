@@ -207,6 +207,16 @@ class AnswerIn(In):
     answer: str = Field(min_length=1, max_length=2000)
 
 
+class AnswersSeenIn(In):
+    """The newest answered_at among the answers the app showed, sent back exactly as it came."""
+    answered_at: datetime
+
+    @field_validator("answered_at")
+    @classmethod
+    def aware(cls, v: datetime) -> datetime:
+        return _aware(v)
+
+
 # ---------------------------------------------------------------- AI
 
 class SeizureTextIn(In):

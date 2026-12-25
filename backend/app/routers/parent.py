@@ -24,6 +24,7 @@ from app.parent_auth import (
 )
 from app.schedule import day_bounds, dose_slots, normalize_phone
 from app.schemas import (
+    AnswersSeenIn,
     CodeRequestIn,
     CodeVerifyIn,
     ParentDoseIn,
@@ -182,10 +183,33 @@ def faq(patient_id: UUID, parent: dict = Depends(require_parent), conn=Depends(g
     return conn.execute(q.FAQ_FOR_PATIENT, {"patient_id": patient_id}).fetchall()
 
 
+@router.get("/new-answers")
+def new_answers(parent: dict = Depends(require_parent), conn=Depends(get_conn)):
+    """How many of the doctor's answers this parent has not seen yet, for each of their children."""
+    rows = conn.execute(q.NEW_ANSWER_COUNTS, {"guardian_id": parent["id"]}).fetchall()
+    counts = {str(row["patient_id"]): row["new_answers"] for row in rows}
+    return {"counts": counts, "total": sum(counts.values())}
+
+
 @router.get("/children/{patient_id}/questions")
 def my_questions(patient_id: UUID, parent: dict = Depends(require_parent), conn=Depends(get_conn)):
+    """Each question with is_new. Only reads: the app says what it showed with answers-seen."""
     _child(conn, parent, patient_id)
-    return conn.execute(q.LIST_QUESTIONS_FOR_PARENT, {"patient_id": patient_id}).fetchall()
+    return conn.execute(
+        q.LIST_QUESTIONS_FOR_PARENT, {"patient_id": patient_id, "guardian_id": parent["id"]}
+    ).fetchall()
+
+
+@router.post("/children/{patient_id}/answers-seen")
+def answers_seen(patient_id: UUID, body: AnswersSeenIn, parent: dict = Depends(require_parent), conn=Depends(get_conn)):
+    """The parent has seen every answer up to answered_at. An answer that came in while the page
+    was open is later than that, so it stays new."""
+    _child(conn, parent, patient_id)
+    row = conn.execute(
+        q.MARK_ANSWERS_SEEN, {"guardian_id": parent["id"], "patient_id": patient_id, "seen_at": body.answered_at}
+    ).fetchone()
+    conn.commit()
+    return {"seen_at": row["seen_at"]}
 
 
 @router.post("/children/{patient_id}/questions", status_code=201)

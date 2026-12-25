@@ -320,3 +320,161 @@ def test_general_answer_from_neuro_care(client, family, sent_codes, monkeypatch)
     assert "Sample Child" in seen["names"]  # so the name can be removed before the question leaves
     assert client.post(f"/parent/children/{family['other']['id']}/ai/general-answer", headers=h,
                        json=question).status_code == 403
+
+
+# ---------------------------------------------------------------- new answers highlight
+
+MIGRATION_004 = pathlib.Path(__file__).resolve().parents[1] / "db" / "migrations" / "004_answers_seen.sql"
+
+
+def ask_and_answer(client, h, child, text="Kya school bhej sakte hain?", answer="Haan."):
+    asked = ok(client.post(f"/parent/children/{child}/questions", headers=h, json={"question": text}), 201)
+    ok(client.post(f"/questions/{asked['id']}/answer", headers=DOC, json={"answer": answer}))
+    return asked["id"]
+
+
+def new_count(client, h, child):
+    return ok(client.get("/parent/new-answers", headers=h))["counts"].get(child)
+
+
+def see_all(client, h, child):
+    """What the app does once the answers were on screen: send back the newest answered_at shown."""
+    shown = [r["answered_at"] for r in ok(client.get(f"/parent/children/{child}/questions", headers=h)) if r["answered_at"]]
+    return ok(client.post(f"/parent/children/{child}/answers-seen", headers=h, json={"answered_at": max(shown)}))
+
+
+def test_new_answer_count_goes_up_and_down(client, family, sent_codes):
+    h = login(client, sent_codes)
+    child = family["child"]["id"]
+    assert ok(client.get("/parent/new-answers", headers=h)) == {"counts": {child: 0}, "total": 0}
+
+    ask_and_answer(client, h, child)
+    assert new_count(client, h, child) == 1
+    # Reading the list shows which answer is new, and does not mark it seen by itself.
+    rows = ok(client.get(f"/parent/children/{child}/questions", headers=h))
+    assert [r["is_new"] for r in rows] == [True]
+    assert new_count(client, h, child) == 1
+
+    see_all(client, h, child)
+    assert new_count(client, h, child) == 0
+    assert [r["is_new"] for r in ok(client.get(f"/parent/children/{child}/questions", headers=h))] == [False]
+
+    # A later answer is new again; the one already seen stays seen.
+    ask_and_answer(client, h, child, "Aur bukhar mein?", "Dawai waqt par dein.")
+    assert new_count(client, h, child) == 1
+    rows = ok(client.get(f"/parent/children/{child}/questions", headers=h))
+    assert [r["is_new"] for r in rows] == [True, False]
+    # An unanswered question is never new.
+    ok(client.post(f"/parent/children/{child}/questions", headers=h, json={"question": "Ek aur sawal"}), 201)
+    assert new_count(client, h, child) == 1
+
+
+def test_each_parent_sees_answers_for_themselves(client, family, sent_codes):
+    child = family["child"]["id"]
+    ok(client.post(f"/patients/{child}/guardians", headers=DOC, json={
+        "full_name": "Sample Father", "phone": "03011112222"}), 201)
+    mother = login(client, sent_codes)
+    father = login(client, sent_codes, "03011112222")
+    ask_and_answer(client, mother, child)
+    assert new_count(client, mother, child) == 1 and new_count(client, father, child) == 1
+
+    see_all(client, mother, child)
+    assert new_count(client, mother, child) == 0
+    assert new_count(client, father, child) == 1  # the mother reading it does not clear the father's
+
+
+def test_counts_are_per_child(client, family, sent_codes):
+    child, second = family["child"]["id"], family["other"]["id"]
+    ok(client.post(f"/patients/{second}/guardians", headers=DOC, json={
+        "full_name": "Sample Mother", "phone": "03001234567"}), 201)  # now the mother of both
+    h = login(client, sent_codes)
+    ask_and_answer(client, h, child)
+    ask_and_answer(client, h, second, "Pehla sawal", "Jawab 1")
+    ask_and_answer(client, h, second, "Doosra sawal", "Jawab 2")
+    assert ok(client.get("/parent/new-answers", headers=h)) == {"counts": {child: 1, second: 2}, "total": 3}
+
+    see_all(client, h, second)
+    assert ok(client.get("/parent/new-answers", headers=h))["counts"] == {child: 1, second: 0}
+
+
+def test_cannot_count_or_mark_another_parents_child(client, family, sent_codes):
+    other = family["other"]["id"]
+    ok(client.post(f"/patients/{other}/guardians", headers=DOC, json={
+        "full_name": "Other Parent", "phone": "03029998888"}), 201)
+    stranger = login(client, sent_codes, "03029998888")
+    ask_and_answer(client, stranger, other)
+    h = login(client, sent_codes)
+
+    # Not in the mother's counts, and her token cannot read or mark that child's answers.
+    assert other not in ok(client.get("/parent/new-answers", headers=h))["counts"]
+    assert client.get(f"/parent/children/{other}/questions", headers=h).status_code == 403
+    seen = client.post(f"/parent/children/{other}/answers-seen", headers=h, json={"answered_at": ago(seconds=0)})
+    assert seen.status_code == 403
+    assert client.post(f"/parent/children/{uuid.uuid4()}/answers-seen", headers=h,
+                       json={"answered_at": ago(seconds=0)}).status_code == 404
+    assert client.get("/parent/new-answers").status_code == 401
+    assert client.post(f"/parent/children/{other}/answers-seen", json={"answered_at": ago(seconds=0)}).status_code == 401
+    assert new_count(client, stranger, other) == 1  # nothing was marked for the real parent
+
+
+def test_seen_at_never_goes_back_or_past_now(client, family, sent_codes):
+    h = login(client, sent_codes)
+    child = family["child"]["id"]
+    ask_and_answer(client, h, child)
+    later = see_all(client, h, child)["seen_at"]
+
+    # An old page sending an older time cannot bring the answer back as new.
+    old = ok(client.post(f"/parent/children/{child}/answers-seen", headers=h, json={"answered_at": ago(days=30)}))
+    assert old["seen_at"] == later and new_count(client, h, child) == 0
+
+    # A time in the future is held at now, so an answer that comes afterwards is still new.
+    future = (datetime.now(timezone.utc) + timedelta(days=365)).isoformat()
+    capped = ok(client.post(f"/parent/children/{child}/answers-seen", headers=h, json={"answered_at": future}))
+    assert datetime.fromisoformat(capped["seen_at"]) <= datetime.now(timezone.utc)
+    ask_and_answer(client, h, child, "Naya sawal", "Naya jawab")
+    assert new_count(client, h, child) == 1
+
+    # A time without a timezone, or no time at all, is refused.
+    assert client.post(f"/parent/children/{child}/answers-seen", headers=h,
+                       json={"answered_at": "2026-12-25T10:00:00"}).status_code == 422
+    assert client.post(f"/parent/children/{child}/answers-seen", headers=h, json={}).status_code == 422
+
+
+def test_seen_rows_go_with_the_parent_or_child(client, family, sent_codes, database):
+    h = login(client, sent_codes)
+    child = family["child"]["id"]
+    ask_and_answer(client, h, child)
+    see_all(client, h, child)
+    with psycopg.connect(database) as conn:
+        count = lambda: conn.execute("SELECT count(*) FROM parent_answers_seen").fetchone()[0]
+        assert count() == 1
+        conn.execute("DELETE FROM guardians WHERE id = %s", (family["mother"]["id"],))
+        assert count() == 0
+        conn.rollback()
+        conn.execute("DELETE FROM patients WHERE id = %s", (child,))
+        assert count() == 0
+        conn.rollback()
+
+
+def test_migration_004_can_run_twice(database):
+    with psycopg.connect(database, autocommit=True) as conn:
+        conn.execute("DROP TABLE parent_answers_seen")
+        conn.execute("DROP INDEX IF EXISTS idx_questions_answered")
+        for _ in range(2):  # setup_local.py runs every migration again on each setup
+            conn.execute(MIGRATION_004.read_text(encoding="utf-8"))
+        cols = conn.execute(
+            "SELECT column_name, is_nullable FROM information_schema.columns "
+            "WHERE table_name = 'parent_answers_seen' ORDER BY ordinal_position").fetchall()
+        assert cols == [("guardian_id", "NO"), ("patient_id", "NO"), ("seen_at", "NO")]
+        rules = conn.execute(
+            "SELECT confdeltype FROM pg_constraint WHERE conrelid = 'parent_answers_seen'::regclass AND contype = 'f'"
+        ).fetchall()
+        assert sorted(r[0] for r in rules) == ["c", "c"]  # both foreign keys ON DELETE CASCADE
+        pk = conn.execute(
+            "SELECT array_agg(a.attname ORDER BY a.attname) FROM pg_index i "
+            "JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey) "
+            "WHERE i.indrelid = 'parent_answers_seen'::regclass AND i.indisprimary").fetchone()[0]
+        assert sorted(pk) == ["guardian_id", "patient_id"]
+        # The older migrations still run again after it, as setup_local.py does.
+        for migration in sorted(MIGRATION_004.parent.glob("*.sql")):
+            conn.execute(migration.read_text(encoding="utf-8"))

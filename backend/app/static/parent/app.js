@@ -141,6 +141,11 @@
       stRejected: "واپس",
       perDay: "دن میں",
       times: "بار",
+      answerAlertTitle: "ڈاکٹر کا جواب آ گیا ہے",
+      answerAlertBtn: "جواب دیکھیں",
+      newOne: "نیا جواب",
+      newMany: "نئے جواب",
+      newLabel: "نیا",
     },
     en: {
       clinic: "Clinic",
@@ -279,6 +284,11 @@
       stRejected: "Returned",
       perDay: "a day",
       times: "times",
+      answerAlertTitle: "The doctor has answered",
+      answerAlertBtn: "See the answer",
+      newOne: "new answer",
+      newMany: "new answers",
+      newLabel: "New",
     },
   };
 
@@ -310,6 +320,7 @@
     guardian: null,
     children: [],
     childId: store.get("childId"),
+    newAnswers: {},  // patient id -> answers from the doctor this parent has not seen yet
   };
   var app = document.getElementById("app");
 
@@ -372,7 +383,10 @@
     document.getElementById("topbar-title").textContent = c ? c.full_name : t("clinic");
     document.title = t("clinic");
   }
-  function show(html) { applyLang(); app.innerHTML = html; window.scrollTo(0, 0); }
+  function show(html) {
+    leaveHome();
+    applyLang(); app.innerHTML = html; window.scrollTo(0, 0);
+  }
   function loading() { show('<p class="loading">' + esc(t("loading")) + "</p>"); }
   function errorBox(msg) { return '<p class="error" role="alert">' + esc(msg) + "</p>"; }
   function backButton() { return '<button type="button" class="back" data-go="home">' + esc(t("back")) + "</button>"; }
@@ -389,6 +403,7 @@
 
   function signOut() {
     state.token = null; state.guardian = null; state.children = [];
+    state.newAnswers = {}; answersSeq++;
     store.del("token");
     viewPhone();
   }
@@ -479,6 +494,8 @@
       "<h1>" + esc(t("hello")) + (state.guardian ? ", " + esc(state.guardian.full_name) : "") + "</h1>" +
       switcher +
       '<div class="emergency-strip"><span>' + esc(t("emergencyLine")) + '</span><a href="tel:1122">' + esc(t("call1122")) + "</a></div>" +
+      // Always on the page, so a screen reader hears the card when a check fills it in.
+      '<div id="answer-alert" class="answer-slot" role="status" aria-live="polite"></div>' +
       '<div class="tiles">' +
         tile("now", "tile-danger", t("tileNow"), t("tileNowSub")) +
         tile("log", "", t("tileLog"), t("tileLogSub")) +
@@ -491,9 +508,119 @@
     Array.prototype.forEach.call(app.querySelectorAll("[data-child]"), function (b) {
       b.addEventListener("click", function () { state.childId = b.dataset.child; store.set("childId", state.childId); viewHome(); });
     });
+    onHome = true;
+    renderAnswerHighlights();  // last known counts at once, then a fresh check
+    checkNewAnswers();
+    startPolling();
   }
   function tile(go, cls, title, sub) {
     return '<button type="button" class="tile ' + cls + '" data-go="' + go + '"><strong>' + esc(title) + "</strong><span>" + esc(sub) + "</span></button>";
+  }
+
+  // ------------------------------------------------------------ new answers from the doctor
+  // While the home page is on screen the app asks every 30 seconds, and at once when the
+  // parent comes back to it. Only the card and the badges change, never the whole page.
+  var POLL_MS = 30000;
+  var pollTimer = null;
+  var onHome = false;
+  var answersSeq = 0;      // a reply to an older check never overwrites a newer one
+  var seenObserver = null;
+
+  function countText(n) { return n + " " + t(n === 1 ? "newOne" : "newMany"); }
+
+  function setBadge(el, n) {
+    var badge = el.querySelector(".count-badge");
+    if (!n) { if (badge) badge.parentNode.removeChild(badge); return; }
+    if (!badge) { badge = document.createElement("span"); badge.className = "count-badge"; el.appendChild(badge); }
+    badge.textContent = countText(n);
+  }
+
+  function renderAnswerHighlights() {
+    if (!onHome) return;
+    var c = child();
+    if (!c) return;
+    var n = state.newAnswers[c.id] || 0;
+    var slot = document.getElementById("answer-alert");
+    // Rewritten only when the number changes, so the screen reader does not repeat it every 30 seconds.
+    if (slot && slot.getAttribute("data-n") !== String(n) + state.lang) {
+      slot.setAttribute("data-n", String(n) + state.lang);
+      // Only that an answer came: the answer itself is read on the Questions page.
+      slot.innerHTML = !n ? "" :
+        '<div class="answer-alert"><div class="answer-alert-text"><strong>' + esc(t("answerAlertTitle")) + "</strong>" +
+        "<span>" + esc(countText(n)) + "</span></div>" +
+        '<button type="button" class="btn" data-go="help">' + esc(t("answerAlertBtn")) + "</button></div>";
+    }
+    var helpTile = app.querySelector('.tile[data-go="help"]');
+    if (helpTile) { helpTile.classList.toggle("tile-new", n > 0); setBadge(helpTile, n); }
+    Array.prototype.forEach.call(app.querySelectorAll("[data-child]"), function (b) {
+      setBadge(b, state.newAnswers[b.dataset.child] || 0);
+    });
+  }
+
+  function checkNewAnswers() {
+    if (!state.token) return;
+    var mine = ++answersSeq;
+    api("/parent/new-answers").then(function (r) {
+      if (mine !== answersSeq) return;
+      state.newAnswers = r.counts || {};
+      renderAnswerHighlights();
+    }).catch(function () { /* quietly try again at the next check */ });
+  }
+
+  function stopPolling() { if (pollTimer) { window.clearInterval(pollTimer); pollTimer = null; } }
+  function startPolling() {
+    stopPolling();
+    if (onHome && state.token && !document.hidden) pollTimer = window.setInterval(checkNewAnswers, POLL_MS);
+  }
+  function leaveHome() {
+    onHome = false;
+    stopPolling();
+    if (seenObserver) { seenObserver.disconnect(); seenObserver = null; }
+  }
+  function comeBack() {
+    if (document.hidden) { stopPolling(); return; }
+    if (onHome) { checkNewAnswers(); startPolling(); }
+  }
+  document.addEventListener("visibilitychange", comeBack);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) comeBack(); });
+
+  // The later of two answered_at strings. The string itself is sent back, so its microseconds survive.
+  function laterOf(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    var x = Date.parse(a), y = Date.parse(b);
+    return x !== y ? (x > y ? a : b) : (a > b ? a : b);
+  }
+
+  // Tell the server only about answers that have really been on screen. An answer that came
+  // while the page was open is later than anything shown, so it stays new.
+  function watchNewAnswers(patientId) {
+    var items = app.querySelectorAll(".question-new");
+    if (!items.length) return;
+    var left = items.length;
+    var send = function (at) {
+      api("/parent/children/" + patientId + "/answers-seen", { method: "POST", body: { answered_at: at } })
+        .then(function () { answersSeq++; state.newAnswers[patientId] = left; })
+        .catch(function () { /* stays new; the next visit sends it again */ });
+    };
+    if (!("IntersectionObserver" in window)) {
+      var all = null;
+      Array.prototype.forEach.call(items, function (el) { all = laterOf(all, el.getAttribute("data-answered-at")); });
+      left = 0; send(all);
+      return;
+    }
+    seenObserver = new IntersectionObserver(function (entries, observer) {
+      var best = null;
+      entries.forEach(function (e) {
+        var enough = e.intersectionRatio >= 0.5 || e.intersectionRect.height >= window.innerHeight / 2;
+        if (!e.isIntersecting || !enough) return;
+        best = laterOf(best, e.target.getAttribute("data-answered-at"));
+        observer.unobserve(e.target);
+        left--;
+      });
+      if (best) send(best);
+    }, { threshold: [0, 0.25, 0.5] });
+    Array.prototype.forEach.call(items, function (el) { seenObserver.observe(el); });
   }
 
   // ------------------------------------------------------------ seizure happening now
@@ -740,7 +867,10 @@
           '<div class="answer">' + esc(state.lang === "ur" ? f.answer_ur : f.answer_en) + "</div></details>";
       }).join("");
       var mineHtml = mine.length === 0 ? "" : '<section class="card"><h2>' + esc(t("myQuestions")) + "</h2>" + mine.map(function (q) {
-        return '<div class="question-item"><span class="muted small">' + esc(fmtDate(q.asked_at)) + "</span><p>" + esc(q.question) + "</p>" +
+        var fresh = q.is_new && q.answered_at;
+        return '<div class="question-item' + (fresh ? ' question-new" data-answered-at="' + esc(q.answered_at) : "") + '">' +
+          '<span class="row"><span class="muted small">' + esc(fmtDate(q.asked_at)) + "</span>" +
+          (fresh ? '<span class="count-badge">' + esc(t("newLabel")) + "</span>" : "") + "</span><p>" + esc(q.question) + "</p>" +
           (q.answer ? '<div class="doctor-answer"><strong>' + esc(t("doctorSays")) + "</strong> " + esc(q.answer) + "</div>"
                     : '<span class="status status-none">' + esc(t("waiting")) + "</span>") + "</div>";
       }).join("") + "</section>";
@@ -755,6 +885,10 @@
           '<button type="submit" class="btn">' + esc(t("send")) + '</button></form><div id="match-box"></div></section>' +
         mineHtml
       );
+      // Opened to read the answers (not right after asking): go straight to the first new one.
+      var firstNew = app.querySelector(".question-new");
+      if (firstNew && !notice && !general) firstNew.scrollIntoView({ block: "start" });
+      watchNewAnswers(id);
       document.getElementById("ask-form").addEventListener("submit", function (e) {
         e.preventDefault();
         var form = e.target;

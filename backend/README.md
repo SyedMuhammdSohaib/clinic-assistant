@@ -108,8 +108,30 @@ Existing database from the first version: run `db/migrations/002_parent_app.sql`
 | `GET /parent/children/{id}/today` | parent token | today's dose times and what was logged |
 | `POST /parent/children/{id}/doses`, `/seizures`, `/side-effects` | parent token | log |
 | `GET /parent/children/{id}/faq` | parent token | published approved answers |
-| `GET`/`POST /parent/children/{id}/questions` | parent token | ask the doctor, see answers |
+| `GET`/`POST /parent/children/{id}/questions` | parent token | ask the doctor, see answers; each question has `is_new` |
+| `GET /parent/new-answers` | parent token | `{"counts": {"<child id>": 2, ...}, "total": 2}`: the doctor's answers this parent has not seen, per child |
+| `POST /parent/children/{id}/answers-seen` | parent token | `{"answered_at": "..."}`: the newest answer the app showed; marks everything up to it as seen |
 | `GET /patients/{id}/questions`, `POST /questions/{id}/answer` | doctor | answer parents' questions |
+
+### New answers from the doctor
+
+When the doctor answers, the parent app's home page shows a card under the 1122 strip ("The
+doctor has answered", how many, and a button), highlights the Questions tile with a count, and
+puts a count on the other children's buttons. On the Questions page the new answers carry a
+"New" label and the page scrolls to the first one. Home never shows the answer text itself.
+
+- **Kept per parent and child** in `parent_answers_seen (guardian_id, patient_id, seen_at)`,
+  primary key `(guardian_id, patient_id)`, deleted with the guardian or the child. A mother
+  reading the answers does not clear the father's highlight.
+- **New** means answered after `seen_at`, or no row yet. Reading the questions list marks
+  nothing; the app sends `answers-seen` only after the answers were on screen.
+- **Never back, never ahead:** the server keeps the later of the old and new `seen_at`, and never
+  later than `now()`. An answer that arrives while the Questions page is open stays new.
+- **Checking:** the home page asks every 30 seconds and at once when the parent comes back to
+  the app, and only while home is on screen. It stops on other pages, when the app is hidden and
+  at logout. A failed check shows nothing and is tried again next time.
+
+Existing database: run `db/migrations/004_answers_seen.sql` (safe to run again; `setup.bat` does).
 
 ### Login codes by SMS (free)
 
