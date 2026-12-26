@@ -9,7 +9,7 @@
       switchLang: "English",
       logout: "لاگ آؤٹ",
       loading: "لوڈ ہو رہا ہے...",
-      back: "→ واپس",
+      back: "واپس",
       phoneTitle: "خوش آمدید",
       phoneIntro: "وہ موبائل نمبر لکھیں جو آپ نے کلینک میں دیا تھا۔ ہم اس پر 6 ہندسوں کا کوڈ بھیجیں گے۔",
       phoneLabel: "موبائل نمبر",
@@ -146,13 +146,30 @@
       newOne: "نیا جواب",
       newMany: "نئے جواب",
       newLabel: "نیا",
+      callShort: "کال کریں",
+      theme: "رنگ",
+      themeSystem: "فون کے مطابق",
+      themeLight: "روشن",
+      themeDark: "گہرا",
+      dosesToday: "آج {total} میں سے {given} خوراکیں دی گئیں",
+      dosesNone: "آج کوئی خوراک درج نہیں",
+      retry: "دوبارہ کوشش کریں",
+      askShort: "براہ مہربانی اپنا سوال لکھیں (کم از کم 3 حروف)۔",
+      sideMissing: "براہ مہربانی لکھیں کہ کیا دیکھا۔",
+      phoneMissing: "براہ مہربانی موبائل نمبر لکھیں۔",
+      codeMissing: "براہ مہربانی 6 ہندسوں کا کوڈ لکھیں۔",
+      secWhen: "کب اور کتنی دیر",
+      secLook: "دورہ کیسا تھا",
+      secAfter: "بخار اور ایمرجنسی",
+      secNotes: "مزید تفصیل",
+      secMed: "دوائی اور وقت",
     },
     en: {
       clinic: "Clinic",
       switchLang: "اردو",
       logout: "Log out",
       loading: "Loading...",
-      back: "← Back",
+      back: "Back",
       phoneTitle: "Welcome",
       phoneIntro: "Enter the mobile number you gave the clinic. We will send a 6-digit code to it.",
       phoneLabel: "Mobile number",
@@ -289,6 +306,23 @@
       newOne: "new answer",
       newMany: "new answers",
       newLabel: "New",
+      callShort: "Call",
+      theme: "Colours",
+      themeSystem: "Same as phone",
+      themeLight: "Light",
+      themeDark: "Dark",
+      dosesToday: "Today {given} of {total} doses given",
+      dosesNone: "No doses due today",
+      retry: "Try again",
+      askShort: "Please write your question (at least 3 letters).",
+      sideMissing: "Please write what you noticed.",
+      phoneMissing: "Please enter your mobile number.",
+      codeMissing: "Please enter the 6-digit code.",
+      secWhen: "When and how long",
+      secLook: "What it looked like",
+      secAfter: "Fever and emergency",
+      secNotes: "More detail",
+      secMed: "Medicine and date",
     },
   };
 
@@ -306,6 +340,31 @@
     { key: "kUnknown", value: "unknown" },
   ];
   var STATUS_KEY = { taken: "sTaken", late: "sLate", missed: "sMissed", vomited: "sVomited" };
+
+  // Simple line icons (24x24, drawn with the text colour). Always next to words, never alone.
+  var ICON_PATHS = {
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+    note: '<path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M12 10v6M9 13h6"/>',
+    pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z"/><path d="m8.5 8.5 7 7"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/>',
+    alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
+    camera: '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+    bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+    chevron: '<path d="m9 18 6-6-6-6"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    inbox: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
+    sparkle: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+  };
+  function icon(name, cls) {
+    return '<svg class="icon' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + ICON_PATHS[name] + "</svg>";
+  }
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ------------------------------------------------------------ state
   var store = {
@@ -382,14 +441,58 @@
     var c = state.token ? child() : null;
     document.getElementById("topbar-title").textContent = c ? c.full_name : t("clinic");
     document.title = t("clinic");
+    applyThemePicker();
+  }
+
+  // ------------------------------------------------------------ colours (theme.js sets them before the first paint)
+  var themeSelect = document.getElementById("theme-select");
+  function applyThemePicker() {
+    var theme = window.clinicTheme;
+    if (!theme || !themeSelect) return;
+    var names = { system: "themeSystem", light: "themeLight", dark: "themeDark" };
+    Array.prototype.forEach.call(themeSelect.options, function (o) { o.textContent = t(names[o.value]); });
+    themeSelect.value = theme.get();
+    themeSelect.setAttribute("aria-label", t("theme") + ": " + t(names[theme.get()]));
+    document.getElementById("theme-icon").innerHTML = icon(theme.get() === "system" ? "auto" : theme.get() === "dark" ? "moon" : "sun");
+  }
+  if (themeSelect) {
+    themeSelect.addEventListener("change", function () {
+      if (window.clinicTheme) window.clinicTheme.set(themeSelect.value);
+      applyThemePicker();
+    });
   }
   function show(html) {
     leaveHome();
     applyLang(); app.innerHTML = html; window.scrollTo(0, 0);
   }
-  function loading() { show('<p class="loading">' + esc(t("loading")) + "</p>"); }
-  function errorBox(msg) { return '<p class="error" role="alert">' + esc(msg) + "</p>"; }
-  function backButton() { return '<button type="button" class="back" data-go="home">' + esc(t("back")) + "</button>"; }
+  function loading() { show('<p class="loading" role="status">' + esc(t("loading")) + "</p>"); }
+  function errorBox(msg) { return '<div class="error" role="alert">' + icon("alert") + "<span>" + esc(msg) + "</span></div>"; }
+  function backButton() {
+    return '<button type="button" class="back" data-go="home">' + icon("chevron", "back-arrow") + "<span>" + esc(t("back")) + "</span></button>";
+  }
+  // A whole screen that could not load: the reason, and a button to try again.
+  function errorScreen(msg, retry) {
+    show(backButton() + '<section class="card state">' + errorBox(msg) +
+      '<button type="button" class="btn btn-secondary" id="retry-view">' + esc(t("retry")) + "</button></section>");
+    document.getElementById("retry-view").addEventListener("click", function () { retry(); });
+  }
+  function emptyState(iconName, text) {
+    return '<div class="empty-state">' + icon(iconName) + "<p>" + esc(text) + "</p></div>";
+  }
+  function doneCard(title, body, extra) {
+    return '<section class="card done" role="status"><div class="done-head">' + icon("check") + "<h1>" + esc(title) + "</h1></div>" +
+      (body ? '<p class="success">' + esc(body) + "</p>" : "") + (extra || "") +
+      '<button type="button" class="btn" data-go="home">' + esc(t("home")) + "</button></section>";
+  }
+  // An error right under the field it is about, read out by screen readers.
+  function fieldError(form, id, msg, focusEl) {
+    var box = form.querySelector("#" + id);
+    if (box) box.innerHTML = msg ? '<span class="field-error" role="alert">' + icon("alert") + "<span>" + esc(msg) + "</span></span>" : "";
+    if (focusEl) {
+      if (msg) { focusEl.setAttribute("aria-invalid", "true"); focusEl.setAttribute("aria-describedby", id); focusEl.focus(); }
+      else { focusEl.removeAttribute("aria-invalid"); }
+    }
+  }
   function setBusy(form, busy, label) {
     var b = form.querySelector('button[type="submit"]');
     if (!b) return;
@@ -417,6 +520,7 @@
         '<form id="phone-form" class="stack" novalidate>' +
           '<label for="phone">' + esc(t("phoneLabel")) + "</label>" +
           '<input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0300 1234567" value="' + esc(state.phone) + '" required>' +
+          '<div id="phone-error"></div>' +
           '<div class="form-error">' + (message ? errorBox(message) : "") + "</div>" +
           '<button type="submit" class="btn">' + esc(t("sendCode")) + "</button>" +
         "</form>" +
@@ -426,10 +530,12 @@
       e.preventDefault();
       var form = e.target;
       state.phone = form.phone.value.trim();
+      if (!state.phone) { fieldError(form, "phone-error", t("phoneMissing"), form.phone); return; }
+      fieldError(form, "phone-error", "", form.phone);
       setBusy(form, true, t("loading"));
       api("/parent/auth/request-code", { method: "POST", body: { phone: state.phone } })
         .then(function () { viewCode(); })
-        .catch(function (err) { setBusy(form, false); showFormError(form, err.message); });
+        .catch(function (err) { setBusy(form, false); fieldError(form, "phone-error", err.message, form.phone); });
     });
   }
 
@@ -441,6 +547,7 @@
         '<form id="code-form" class="stack" novalidate>' +
           '<label for="code">' + esc(t("codeLabel")) + "</label>" +
           '<input id="code" name="code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>' +
+          '<div id="code-error"></div>' +
           '<div class="form-error">' + (message ? errorBox(message) : "") + "</div>" +
           '<button type="submit" class="btn">' + esc(t("login")) + "</button>" +
           '<button type="button" class="btn btn-ghost" id="other-number">' + esc(t("otherNumber")) + "</button>" +
@@ -453,6 +560,8 @@
       e.preventDefault();
       var form = e.target;
       var code = form.code.value.replace(/\D/g, "");
+      if (code.length !== 6) { fieldError(form, "code-error", t("codeMissing"), form.code); return; }
+      fieldError(form, "code-error", "", form.code);
       setBusy(form, true, t("loading"));
       api("/parent/auth/verify", { method: "POST", body: { phone: state.phone, code: code } })
         .then(function (data) {
@@ -460,7 +569,7 @@
           store.set("token", data.token);
           return loadMe();
         })
-        .catch(function (err) { setBusy(form, false); showFormError(form, err.message); });
+        .catch(function (err) { setBusy(form, false); fieldError(form, "code-error", err.message, form.code); });
     });
   }
 
@@ -474,9 +583,9 @@
       if (state.childId) store.set("childId", state.childId);
       viewHome();
     }).catch(function (err) {
-      if (err.message !== "401") show(errorBox(err.message) + '<button type="button" class="btn" id="retry">' + esc(t("login")) + "</button>");
-      var r = document.getElementById("retry");
-      if (r) r.addEventListener("click", loadMe);
+      if (err.message === "401") return;
+      show('<section class="card state">' + errorBox(err.message) + '<button type="button" class="btn" id="retry">' + esc(t("retry")) + "</button></section>");
+      document.getElementById("retry").addEventListener("click", loadMe);
     });
   }
 
@@ -487,23 +596,32 @@
     var switcher = "";
     if (state.children.length > 1) {
       switcher = '<div class="child-switch">' + state.children.map(function (k) {
-        return '<button type="button" class="btn ' + (k.id === c.id ? "" : "btn-ghost") + '" data-child="' + esc(k.id) + '">' + esc(k.full_name) + "</button>";
+        return '<button type="button" class="child-chip" aria-pressed="' + (k.id === c.id) + '" data-child="' + esc(k.id) + '">' +
+          "<span>" + esc(k.full_name) + "</span></button>";
       }).join("") + "</div>";
     }
     show(
-      "<h1>" + esc(t("hello")) + (state.guardian ? ", " + esc(state.guardian.full_name) : "") + "</h1>" +
+      // Emergency first, one tap each, in every mode.
+      '<section class="sos" aria-labelledby="sos-title">' +
+        '<span class="section-label" id="sos-title">' + esc(t("emergencyLine")) + "</span>" +
+        '<div class="sos-buttons">' +
+          '<button type="button" class="sos-now" data-go="now">' + icon("bolt") +
+            '<span class="sos-text"><strong>' + esc(t("tileNow")) + "</strong><small>" + esc(t("tileNowSub")) + "</small></span></button>" +
+          '<a class="sos-call" href="tel:1122" aria-label="' + esc(t("call1122")) + '">' + icon("phone") +
+            '<span class="sos-text"><strong class="ltr">1122</strong><small>' + esc(t("callShort")) + "</small></span></a>" +
+        "</div>" +
+      "</section>" +
+      '<div class="greet"><h1>' + esc(t("hello")) + (state.guardian ? (state.lang === "ur" ? "، " : ", ") + esc(state.guardian.full_name) : "") + "</h1></div>" +
       switcher +
-      '<div class="emergency-strip"><span>' + esc(t("emergencyLine")) + '</span><a href="tel:1122">' + esc(t("call1122")) + "</a></div>" +
       // Always on the page, so a screen reader hears the card when a check fills it in.
       '<div id="answer-alert" class="answer-slot" role="status" aria-live="polite"></div>' +
-      '<div class="tiles">' +
-        tile("now", "tile-danger", t("tileNow"), t("tileNowSub")) +
-        tile("log", "", t("tileLog"), t("tileLogSub")) +
-        tile("doses", "", t("tileDoses"), t("tileDosesSub")) +
-        tile("help", "", t("tileHelp"), t("tileHelpSub")) +
-        tile("side", "", t("tileSide"), t("tileSideSub")) +
-        tile("slip", "", t("tileSlip"), t("tileSlipSub")) +
-      "</div>"
+      '<nav class="menu" aria-label="' + esc(t("home")) + '">' +
+        menuRow("log", "note", t("tileLog"), t("tileLogSub")) +
+        menuRow("doses", "pill", t("tileDoses"), t("tileDosesSub"), "doses-summary") +
+        menuRow("help", "chat", t("tileHelp"), t("tileHelpSub")) +
+        menuRow("side", "alert", t("tileSide"), t("tileSideSub")) +
+        menuRow("slip", "camera", t("tileSlip"), t("tileSlipSub")) +
+      "</nav>"
     );
     Array.prototype.forEach.call(app.querySelectorAll("[data-child]"), function (b) {
       b.addEventListener("click", function () { state.childId = b.dataset.child; store.set("childId", state.childId); viewHome(); });
@@ -512,9 +630,28 @@
     renderAnswerHighlights();  // last known counts at once, then a fresh check
     checkNewAnswers();
     startPolling();
+    loadDoseSummary(c.id);
   }
-  function tile(go, cls, title, sub) {
-    return '<button type="button" class="tile ' + cls + '" data-go="' + go + '"><strong>' + esc(title) + "</strong><span>" + esc(sub) + "</span></button>";
+  function menuRow(go, iconName, title, sub, subId) {
+    return '<button type="button" class="menu-row" data-go="' + go + '">' +
+      '<span class="menu-icon">' + icon(iconName) + "</span>" +
+      '<span class="menu-text"><strong>' + esc(title) + '</strong><span class="menu-sub"' + (subId ? ' id="' + subId + '"' : "") + ">" + esc(sub) + "</span></span>" +
+      '<span class="menu-end">' + icon("chevron", "chev") + "</span></button>";
+  }
+
+  // Today's doses in one line under "Today's medicines". If /today fails the usual words stay.
+  var doseSeq = 0;
+  function loadDoseSummary(patientId) {
+    var mine = ++doseSeq;
+    api("/parent/children/" + patientId + "/today").then(function (data) {
+      var line = document.getElementById("doses-summary");
+      if (mine !== doseSeq || !onHome || !line) return;
+      var total = 0, given = 0;
+      (data.medicines || []).forEach(function (m) {
+        (m.slots || []).forEach(function (s) { total++; if (s.status === "taken" || s.status === "late") given++; });
+      });
+      line.textContent = total ? t("dosesToday").replace("{total}", total).replace("{given}", given) : t("dosesNone");
+    }).catch(function () { /* keep "Given or not" */ });
   }
 
   // ------------------------------------------------------------ new answers from the doctor
@@ -531,7 +668,11 @@
   function setBadge(el, n) {
     var badge = el.querySelector(".count-badge");
     if (!n) { if (badge) badge.parentNode.removeChild(badge); return; }
-    if (!badge) { badge = document.createElement("span"); badge.className = "count-badge"; el.appendChild(badge); }
+    if (!badge) {
+      badge = document.createElement("span"); badge.className = "count-badge";
+      var end = el.querySelector(".menu-end");
+      if (end) end.insertBefore(badge, end.firstChild); else el.appendChild(badge);
+    }
     badge.textContent = countText(n);
   }
 
@@ -546,12 +687,12 @@
       slot.setAttribute("data-n", String(n) + state.lang);
       // Only that an answer came: the answer itself is read on the Questions page.
       slot.innerHTML = !n ? "" :
-        '<div class="answer-alert"><div class="answer-alert-text"><strong>' + esc(t("answerAlertTitle")) + "</strong>" +
-        "<span>" + esc(countText(n)) + "</span></div>" +
+        '<div class="answer-alert"><div class="answer-alert-head">' + icon("bell") + '<div class="answer-alert-text"><strong>' + esc(t("answerAlertTitle")) + "</strong>" +
+        "<span>" + esc(countText(n)) + "</span></div></div>" +
         '<button type="button" class="btn" data-go="help">' + esc(t("answerAlertBtn")) + "</button></div>";
     }
-    var helpTile = app.querySelector('.tile[data-go="help"]');
-    if (helpTile) { helpTile.classList.toggle("tile-new", n > 0); setBadge(helpTile, n); }
+    var helpRow = app.querySelector('.menu-row[data-go="help"]');
+    if (helpRow) { helpRow.classList.toggle("row-new", n > 0); setBadge(helpRow, n); }
     Array.prototype.forEach.call(app.querySelectorAll("[data-child]"), function (b) {
       setBadge(b, state.newAnswers[b.dataset.child] || 0);
     });
@@ -634,14 +775,19 @@
       }).join("");
       show(
         backButton() +
-        '<div class="alarm"><h1>' + esc(t("nowTitle")) + '</h1><a class="btn" href="tel:1122">' + esc(t("nowCall")) + "</a></div>" +
+        nowAlarm() +
         body +
         '<button type="button" class="btn btn-secondary" data-go="log">' + esc(t("nowAfter")) + "</button>"
       );
     }).catch(function (err) {
       if (err.message === "401") return;
-      show(backButton() + '<div class="alarm"><h1>' + esc(t("nowTitle")) + '</h1><a class="btn" href="tel:1122">' + esc(t("nowCall")) + "</a></div>");
+      show(backButton() + nowAlarm());
     });
+  }
+
+  function nowAlarm() {
+    return '<div class="alarm"><div class="alarm-head">' + icon("bolt") + "<h1>" + esc(t("nowTitle")) + "</h1></div>" +
+      '<a class="btn" href="tel:1122">' + icon("phone") + "<span>" + esc(t("nowCall")) + "</span></a></div>";
   }
 
   // ------------------------------------------------------------ record a seizure
@@ -669,30 +815,34 @@
         "<h1>" + esc(t("logTitle")) + "</h1>" +
         '<div class="ai-box stack"><label for="ai-text">' + esc(t("aiTitle")) + '</label>' +
           '<p class="muted small">' + esc(t("aiIntro")) + '</p>' +
-          '<textarea id="ai-text" maxlength="2000"></textarea>' +
-          '<button type="button" class="btn btn-secondary" id="ai-fill">' + esc(t("aiFill")) + '</button>' +
+          '<textarea dir="auto" id="ai-text" maxlength="2000"></textarea>' +
+          '<button type="button" class="btn btn-secondary" id="ai-fill">' + icon("sparkle") + "<span>" + esc(t("aiFill")) + '</span></button>' +
           '<div id="ai-result"></div></div>' +
-        '<form id="seizure-form" class="stack" novalidate>' +
+      "</section>" +
+      '<form id="seizure-form" class="form-steps" novalidate>' +
+        formSection(1, t("secWhen"),
           "<fieldset><legend>" + esc(t("when")) + '</legend><div class="choices">' +
             choice("when", "now", t("whenNow"), "", true) + choice("when", "earlier", t("whenEarlier")) +
-          '</div><div id="when-pick" hidden><label for="occurred">' + esc(t("whenPick")) + '</label><input id="occurred" type="datetime-local"></div></fieldset>' +
-          "<fieldset><legend>" + esc(t("duration")) + '</legend><div class="choices">' +
+          '</div><div id="when-pick" class="stack" hidden><label for="occurred">' + esc(t("whenPick")) + '</label><input id="occurred" type="datetime-local"><div id="occurred-error"></div></div></fieldset>' +
+          '<fieldset id="duration-set"><legend>' + esc(t("duration")) + '</legend><div class="choices">' +
             DURATIONS.map(function (d) { return choice("duration", d.key, t(d.key), d.key === "d5plus" ? "choice-danger" : ""); }).join("") +
-          '</div><div id="duration-hint"></div></fieldset>' +
+          '</div><div id="duration-error"></div><div id="duration-hint"></div></fieldset>') +
+        formSection(2, t("secLook"),
           "<fieldset><legend>" + esc(t("kind")) + '</legend><div class="choices">' +
             KINDS.map(function (k) { return choice("kind", k.value, t(k.key)); }).join("") +
-          "</div></fieldset>" +
+          "</div></fieldset>") +
+        formSection(3, t("secAfter"),
           "<fieldset><legend>" + esc(t("fever")) + '</legend><div class="choices">' +
             choice("fever", "yes", t("yes")) + choice("fever", "no", t("no")) +
           "</div></fieldset>" +
           "<fieldset><legend>" + esc(t("er")) + '</legend><div class="choices">' +
             choice("er", "yes", t("yes")) + choice("er", "no", t("no"), "", true) +
-          "</div></fieldset>" +
-          '<label for="notes">' + esc(t("notes")) + '</label><textarea id="notes" maxlength="2000"></textarea>' +
-          '<div class="form-error"></div>' +
-          '<button type="submit" class="btn">' + esc(t("save")) + "</button>" +
-        "</form>" +
-      "</section>"
+          "</div></fieldset>") +
+        formSection(4, t("secNotes"),
+          '<label for="notes">' + esc(t("notes")) + '</label><textarea dir="auto" id="notes" maxlength="2000"></textarea>') +
+        '<div class="form-error"></div>' +
+        '<button type="submit" class="btn">' + esc(t("save")) + "</button>" +
+      "</form>"
     );
     var form = document.getElementById("seizure-form");
     var aiSeconds = null, aiBucket = null;
@@ -727,17 +877,18 @@
     form.addEventListener("change", function (e) {
       form.querySelector(".form-error").innerHTML = "";
       if (e.target.name === "when") document.getElementById("when-pick").hidden = e.target.value !== "earlier";
-      if (e.target.name === "duration") showDurationHint(e.target.value);
+      if (e.target.name === "duration") { fieldError(form, "duration-error", ""); showDurationHint(e.target.value); }
+      if (e.target.id === "occurred") fieldError(form, "occurred-error", "", e.target);
     });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var picked = form.querySelector('input[name="duration"]:checked');
-      if (!picked) { showFormError(form, t("chooseDuration")); return; }
+      if (!picked) { fieldError(form, "duration-error", t("chooseDuration"), form.querySelector('input[name="duration"]')); return; }
       var when = form.querySelector('input[name="when"]:checked').value;
       var occurred = new Date();
       if (when === "earlier") {
         var v = document.getElementById("occurred").value;
-        if (!v) { showFormError(form, t("chooseTime")); return; }
+        if (!v) { fieldError(form, "occurred-error", t("chooseTime"), document.getElementById("occurred")); return; }
         occurred = new Date(v);
       }
       var duration = DURATIONS.filter(function (d) { return d.key === picked.value; })[0];
@@ -762,23 +913,23 @@
     });
   }
 
+  function formSection(n, title, body) {
+    return '<section class="card form-section"><h2 class="step-title"><span class="step-num ltr">' + n + "</span>" + esc(title) + "</h2>" + body + "</section>";
+  }
+
   function viewSeizureResult(res, durationUnknown) {
     if (res.emergency_advice) {
       var msgs = (res.red_flags || []).map(function (f) {
         return "<p>" + esc(state.lang === "ur" ? f.message_ur : f.message_en) + "</p>";
       }).join("");
       show(
-        '<div class="alarm" role="alert"><h1>' + esc(t("alarmTitle")) + "</h1>" + msgs +
-        '<a class="btn" href="tel:1122">' + esc(t("call1122")) + "</a></div>" +
+        '<div class="alarm" role="alert"><div class="alarm-head">' + icon("alert") + "<h1>" + esc(t("alarmTitle")) + "</h1></div>" + msgs +
+        '<a class="btn" href="tel:1122">' + icon("phone") + "<span>" + esc(t("call1122")) + "</span></a></div>" +
         '<button type="button" class="btn btn-ghost" data-go="home">' + esc(t("alarmOk")) + "</button>"
       );
       return;
     }
-    show(
-      '<section class="card"><h1>' + esc(t("savedTitle")) + '</h1><p class="success">' + esc(t("savedBody")) + "</p>" +
-      (durationUnknown ? '<p class="hint">' + esc(t("unknownHint")) + "</p>" : "") +
-      '<button type="button" class="btn" data-go="home">' + esc(t("home")) + "</button></section>"
-    );
+    show(doneCard(t("savedTitle"), t("savedBody"), durationUnknown ? '<p class="hint">' + esc(t("unknownHint")) + "</p>" : ""));
   }
 
   // ------------------------------------------------------------ today's doses
@@ -786,7 +937,7 @@
     loading();
     api("/parent/children/" + child().id + "/today").then(function (data) {
       var meds = data.medicines || [];
-      var html = meds.length === 0 ? '<p class="muted">' + esc(t("noMeds")) + "</p>" : meds.map(function (m) {
+      var html = meds.length === 0 ? emptyState("pill", t("noMeds")) : meds.map(function (m) {
         return '<div class="med"><h2>' + esc(m.drug_name) + ' <span class="muted ltr">' + esc(num(m.dose_amount) + " " + m.dose_unit) + "</span></h2>" +
           m.slots.map(function (s) {
             var statusKey = s.status ? STATUS_KEY[s.status] : "sNone";
@@ -795,7 +946,7 @@
                   doseButton(m.id, s.at, "taken", "sTaken", "") + doseButton(m.id, s.at, "missed", "sMissed", "btn-ghost") +
                   doseButton(m.id, s.at, "late", "sLate", "btn-ghost") + doseButton(m.id, s.at, "vomited", "sVomited", "btn-ghost") +
                 "</div>"
-              : '<p class="muted small">' + esc(t("notYet")) + "</p>";
+              : '<p class="muted small not-yet">' + icon("clock") + "<span>" + esc(t("notYet")) + "</span></p>";
             return '<div class="slot"><div class="slot-head"><span class="slot-time">' + esc(fmtTime(s.at)) + "</span>" +
               '<span class="status status-' + esc(s.status || "none") + '">' + esc(t(statusKey)) + "</span></div>" + buttons + "</div>";
           }).join("") + "</div>";
@@ -813,7 +964,7 @@
           });
         });
       });
-    }).catch(function (err) { if (err.message !== "401") show(backButton() + errorBox(err.message)); });
+    }).catch(function (err) { if (err.message !== "401") errorScreen(err.message, viewDoses); });
   }
   function doseButton(medId, at, status, key, cls) {
     return '<button type="button" class="btn ' + cls + '" data-dose="' + status + '" data-med="' + esc(medId) + '" data-at="' + esc(at) + '">' + esc(t(key)) + "</button>";
@@ -862,7 +1013,7 @@
     var id = child().id;
     Promise.all([api("/parent/children/" + id + "/faq"), api("/parent/children/" + id + "/questions")]).then(function (r) {
       var faq = r[0], mine = r[1];
-      var faqHtml = faq.length === 0 ? '<p class="muted">' + esc(t("noFaq")) + "</p>" : faq.map(function (f) {
+      var faqHtml = faq.length === 0 ? emptyState("inbox", t("noFaq")) : faq.map(function (f) {
         return '<details class="faq"><summary>' + esc(state.lang === "ur" ? f.question_ur : f.question_en) + "</summary>" +
           '<div class="answer">' + esc(state.lang === "ur" ? f.answer_ur : f.answer_en) + "</div></details>";
       }).join("");
@@ -870,9 +1021,9 @@
         var fresh = q.is_new && q.answered_at;
         return '<div class="question-item' + (fresh ? ' question-new" data-answered-at="' + esc(q.answered_at) : "") + '">' +
           '<span class="row"><span class="muted small">' + esc(fmtDate(q.asked_at)) + "</span>" +
-          (fresh ? '<span class="count-badge">' + esc(t("newLabel")) + "</span>" : "") + "</span><p>" + esc(q.question) + "</p>" +
-          (q.answer ? '<div class="doctor-answer"><strong>' + esc(t("doctorSays")) + "</strong> " + esc(q.answer) + "</div>"
-                    : '<span class="status status-none">' + esc(t("waiting")) + "</span>") + "</div>";
+          (fresh ? '<span class="count-badge">' + esc(t("newLabel")) + "</span>" : "") + "</span><p dir=\"auto\" class=\"user-text\">" + esc(q.question) + "</p>" +
+          (q.answer ? '<div class="doctor-answer"><strong>' + esc(t("doctorSays")) + "</strong> <bdi dir=\"auto\">" + esc(q.answer) + "</bdi></div>"
+                    : '<span class="status status-none">' + icon("clock") + esc(t("waiting")) + "</span>") + "</div>";
       }).join("") + "</section>";
       show(
         backButton() +
@@ -881,7 +1032,7 @@
         '<section class="card"><h2>' + esc(t("askTitle")) + '</h2><p class="muted small">' + esc(t("askIntro")) + "</p>" +
           (notice ? '<p class="success" role="status">' + esc(notice) + "</p>" : "") +
           '<form id="ask-form" class="stack" novalidate><label for="question">' + esc(t("askLabel")) + "</label>" +
-          '<textarea id="question" minlength="3" maxlength="1000" required></textarea><div class="form-error"></div>' +
+          '<textarea dir="auto" id="question" minlength="3" maxlength="1000" required></textarea><div id="question-error"></div><div class="form-error"></div>' +
           '<button type="submit" class="btn">' + esc(t("send")) + '</button></form><div id="match-box"></div></section>' +
         mineHtml
       );
@@ -893,7 +1044,8 @@
         e.preventDefault();
         var form = e.target;
         var text = document.getElementById("question").value.trim();
-        if (text.length < 3) { showFormError(form, t("askLabel")); return; }
+        if (text.length < 3) { fieldError(form, "question-error", t("askShort"), document.getElementById("question")); return; }
+        fieldError(form, "question-error", "", document.getElementById("question"));
         // No approved answer: the question goes to the doctor first, so it always arrives.
         // Then general information (only if the clinic switched on Neuro Care) is shown while waiting.
         var send = function () {
@@ -920,7 +1072,7 @@
             '<p class="muted small">' + esc(t("matchNote")) + "</p>" +
             '<div class="row"><button type="button" class="btn" id="match-yes">' + esc(t("matchYes")) + "</button>" +
             '<button type="button" class="btn btn-ghost" id="match-no">' + esc(t("matchNo")) + "</button></div></div>";
-          box.scrollIntoView({ behavior: "smooth", block: "start" });
+          box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
           document.getElementById("match-yes").addEventListener("click", function () { box.innerHTML = ""; document.getElementById("question").value = ""; });
           document.getElementById("match-no").addEventListener("click", function () { box.innerHTML = ""; send(); });
         }).catch(function (err) {
@@ -929,7 +1081,7 @@
           send();  // matching is a convenience; the question still reaches the doctor
         });
       });
-    }).catch(function (err) { if (err.message !== "401") show(backButton() + errorBox(err.message)); });
+    }).catch(function (err) { if (err.message !== "401") errorScreen(err.message, function () { viewHelp(notice, general); }); });
   }
 
   // ------------------------------------------------------------ side effects
@@ -942,22 +1094,26 @@
         backButton() +
         '<section class="card"><h1>' + esc(t("sideTitle")) + '</h1><p class="muted">' + esc(t("sideIntro")) + "</p>" +
         '<p class="hint">' + esc(t("sideUrgent")) + "</p>" +
-        '<form id="side-form" class="stack" novalidate>' +
-          '<label for="what">' + esc(t("sideWhat")) + '</label><textarea id="what" maxlength="500" required></textarea>' +
-          '<label for="med">' + esc(t("sideMed")) + '</label><select id="med"><option value="">' + esc(t("sideNoMed")) + "</option>" +
-            meds.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.drug_name) + "</option>"; }).join("") + "</select>" +
-          '<label for="since">' + esc(t("sideDate")) + '</label><input id="since" type="date" max="' + todayLocal() + '" value="' + todayLocal() + '">' +
-          "<fieldset><legend>" + esc(t("severity")) + '</legend><div class="choices">' +
-            choice("severity", "mild", t("mild")) + choice("severity", "moderate", t("moderate")) + choice("severity", "severe", t("severe")) +
-          "</div></fieldset>" +
+        "</section>" +
+        '<form id="side-form" class="form-steps" novalidate>' +
+          formSection(1, t("sideWhat"),
+            '<label for="what" class="sr-only">' + esc(t("sideWhat")) + '</label><textarea dir="auto" id="what" maxlength="500" required></textarea><div id="what-error"></div>') +
+          formSection(2, t("secMed"),
+            '<label for="med">' + esc(t("sideMed")) + '</label><select id="med"><option value="">' + esc(t("sideNoMed")) + "</option>" +
+              meds.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.drug_name) + "</option>"; }).join("") + "</select>" +
+            '<label for="since">' + esc(t("sideDate")) + '</label><input id="since" type="date" max="' + todayLocal() + '" value="' + todayLocal() + '">') +
+          formSection(3, t("severity"),
+            '<fieldset><legend class="sr-only">' + esc(t("severity")) + '</legend><div class="choices">' +
+              choice("severity", "mild", t("mild")) + choice("severity", "moderate", t("moderate")) + choice("severity", "severe", t("severe")) +
+            "</div></fieldset>") +
           '<div class="form-error"></div><button type="submit" class="btn">' + esc(t("save")) + "</button>" +
-        "</form></section>"
+        "</form>"
       );
       document.getElementById("side-form").addEventListener("submit", function (e) {
         e.preventDefault();
         var form = e.target;
         var what = document.getElementById("what").value.trim();
-        if (!what) { showFormError(form, t("sideWhat")); return; }
+        if (!what) { fieldError(form, "what-error", t("sideMissing"), document.getElementById("what")); return; }
         var sev = form.querySelector('input[name="severity"]:checked');
         var body = {
           description: what,
@@ -968,11 +1124,11 @@
         setBusy(form, true);
         api("/parent/children/" + id + "/side-effects", { method: "POST", body: body })
           .then(function () {
-            show('<section class="card"><p class="success">' + esc(t("sideSaved")) + '</p><button type="button" class="btn" data-go="home">' + esc(t("home")) + "</button></section>");
+            show(doneCard(t("savedTitle"), t("sideSaved")));
           })
           .catch(function (err) { if (err.message !== "401") { setBusy(form, false); showFormError(form, err.message); } });
       });
-    }).catch(function (err) { if (err.message !== "401") show(backButton() + errorBox(err.message)); });
+    }).catch(function (err) { if (err.message !== "401") errorScreen(err.message, viewSide); });
   }
 
   // ------------------------------------------------------------ prescription photo
@@ -986,14 +1142,14 @@
         var n = s.extracted_json && s.extracted_json.items ? s.extracted_json.items.length : 0;
         return '<div class="question-item"><span class="muted small">' + esc(fmtDate(s.uploaded_at)) + "</span>" +
           '<span class="row"><span class="status status-' + (s.status === "doctor_verified" ? "taken" : s.status === "rejected" ? "missed" : "none") + '">' +
-          esc(t(SLIP_STATUS[s.status] || "stPending")) + "</span>" + (n ? '<span class="muted small">' + n + " ✓</span>" : "") + "</span>" +
+          esc(t(SLIP_STATUS[s.status] || "stPending")) + "</span>" + (n ? '<span class="muted small with-icon">' + icon("pill") + '<span class="ltr">' + n + "</span></span>" : "") + "</span>" +
           (s.reviewer_note ? '<div class="doctor-answer">' + esc(s.reviewer_note) + "</div>" : "") + "</div>";
       }).join("") + "</section>";
       show(
         backButton() +
         '<section class="card"><h1>' + esc(t("slipTitle")) + '</h1><p class="muted">' + esc(t("slipIntro")) + "</p>" +
-        (notice ? '<p class="success" role="status">' + esc(notice) + "</p>" : "") +
-        '<label class="btn" for="slip-file">' + esc(t("slipPick")) + "</label>" +
+        (notice ? '<p class="success with-icon" role="status">' + icon("check") + "<span>" + esc(notice) + "</span></p>" : "") +
+        '<label class="btn" for="slip-file">' + icon("camera") + "<span>" + esc(t("slipPick")) + "</span></label>" +
         '<input id="slip-file" type="file" accept="image/*" capture="environment" class="sr-only">' +
         '<div id="slip-result"></div></section>' + recent
       );
@@ -1010,8 +1166,8 @@
           out.innerHTML = '<div class="stack"><p class="label">' + esc(t("slipRead")) + '</p><ul class="slip-items">' + items.map(function (it) {
             var dose = [it.dose_amount !== null ? num(it.dose_amount) : "", it.dose_unit || ""].join(" ").trim();
             var times = it.times_per_day ? it.times_per_day + " " + t("times") + " " + t("perDay") : "";
-            return "<li><strong>" + esc(it.drug_name) + "</strong> " + '<span class="ltr">' + esc(dose) + "</span>" +
-              (times ? " · " + esc(times) : "") + (it.instructions ? '<br><span class="muted small">' + esc(it.instructions) + "</span>" : "") +
+            return "<li><strong><bdi>" + esc(it.drug_name) + "</bdi></strong> " + '<span class="ltr">' + esc(dose) + "</span>" +
+              (times ? " · " + esc(times) : "") + (it.instructions ? '<br><bdi dir="auto" class="muted small">' + esc(it.instructions) + "</bdi>" : "") +
               (it.legible ? "" : ' <span class="status status-missed">' + esc(t("slipUnclear")) + "</span>") + "</li>";
           }).join("") + "</ul>" +
             '<button type="button" class="btn" id="slip-ok">' + esc(t("slipConfirm")) + "</button>" +
@@ -1025,7 +1181,7 @@
           document.getElementById("slip-wrong").addEventListener("click", confirm);
         }).catch(function (err) { if (err.message !== "401") out.innerHTML = errorBox(err.message); });
       });
-    }).catch(function (err) { if (err.message !== "401") show(backButton() + errorBox(err.message)); });
+    }).catch(function (err) { if (err.message !== "401") errorScreen(err.message, function () { viewSlip(notice); }); });
   }
 
   // Phone photos are large; send at most 1600 px on the long side as JPEG.
